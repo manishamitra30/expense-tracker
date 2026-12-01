@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: expenses
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/expenses}
+    username: ${DB_USER:expenses}
+    password: ${DB_PASSWORD:expenses}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # schema is owned by Flyway; Hibernate only checks it matches
+  flyway:
+    enabled: true
+  autoconfigure:
+    exclude:
+      # We use JWT, so skip the generated-default-password user store.
+      - org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  jwt:
+    # Must be at least 32 bytes. Override with JWT_SECRET in any real environment.
+    secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me}
+    ttl-minutes: 60
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
