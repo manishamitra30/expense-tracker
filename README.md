@@ -22,7 +22,7 @@ Spring Boot 3 (Java 21) + PostgreSQL + React (Vite).
 
 **UI**
 - Add/edit in a slide-over, `N` shortcut to add from anywhere, undo toast after delete
-- Light, dark, or follow-the-system theme; responsive tables that become cards on phones
+- "Rose noir" theme: dark by default with a matching light theme or follow-the-system (Settings); sidebar layout, monospace figures, responsive tables that become cards on phones
 - Keyboard accessible dialogs with focus trapping; charts also available as screen-reader tables
 
 ## Run it

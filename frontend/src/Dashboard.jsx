@@ -41,13 +41,16 @@ export default function Dashboard({ version, onDrill, onAdd }) {
 
       <ErrorNote>{error}</ErrorNote>
 
-      <section className="hero" aria-label="Month summary">
-        {summary ? <Hero summary={summary} month={month} /> : <HeroSkeleton />}
-      </section>
+      {summary ? <Kpis summary={summary} /> : <KpisSkeleton />}
 
-      <div className="two-col">
+      <div className="dash-grid">
+        <section className="panel" aria-labelledby="trend-h">
+          <h2 id="trend-h">Spent vs income, 6 months</h2>
+          {trend ? <TrendChart data={trend} /> : <Skeleton height={240} />}
+        </section>
+
         <section className="panel" aria-labelledby="where-h">
-          <h2 id="where-h">Where it went</h2>
+          <h2 id="where-h">By category</h2>
           {!summary ? <ListSkeleton /> : summary.byCategory.length === 0 ? (
             <div className="empty">
               <p>No spending in {monthLabel(month)} yet.</p>
@@ -57,79 +60,70 @@ export default function Dashboard({ version, onDrill, onAdd }) {
             <CategoryBars rows={summary.byCategory} total={Number(summary.expenses)} onPick={drillCategory} />
           )}
         </section>
-
-        <section className="panel" aria-labelledby="budgets-h">
-          <div className="panel-head">
-            <h2 id="budgets-h">Budgets</h2>
-            <a className="link" href="#/budgets">Manage</a>
-          </div>
-          {!budgets ? <ListSkeleton /> : budgets.length === 0 ? (
-            <div className="empty">
-              <p>Set a monthly limit for a category and track it here.</p>
-              <a className="link" href="#/budgets">Create a budget</a>
-            </div>
-          ) : (
-            <ul className="plain-list">
-              {[...budgets]
-                .sort((a, b) => Number(b.spent) / Number(b.monthlyLimit) - Number(a.spent) / Number(a.monthlyLimit))
-                .slice(0, 5)
-                .map((b) => (
-                  <li key={b.id}>
-                    <CategoryTag category={b.category} />
-                    <BudgetMeter spent={b.spent} limit={b.monthlyLimit} />
-                  </li>
-                ))}
-            </ul>
-          )}
-        </section>
       </div>
 
-      <section className="panel" aria-labelledby="trend-h">
-        <h2 id="trend-h">Last 6 months</h2>
-        {trend ? <TrendChart data={trend} /> : <Skeleton height={240} />}
+      <section className="panel" aria-labelledby="budgets-h">
+        <div className="panel-head">
+          <h2 id="budgets-h">Budgets</h2>
+          <a className="link" href="#/budgets">Manage</a>
+        </div>
+        {!budgets ? <ListSkeleton /> : budgets.length === 0 ? (
+          <div className="empty">
+            <p>Set a monthly limit for a category and track it here.</p>
+            <a className="link" href="#/budgets">Create a budget</a>
+          </div>
+        ) : (
+          <ul className="budget-grid">
+            {[...budgets]
+              .sort((a, b) => Number(b.spent) / Number(b.monthlyLimit) - Number(a.spent) / Number(a.monthlyLimit))
+              .map((b) => (
+                <li key={b.id}>
+                  <CategoryTag category={b.category} />
+                  <BudgetMeter spent={b.spent} limit={b.monthlyLimit} />
+                </li>
+              ))}
+          </ul>
+        )}
       </section>
     </div>
   );
 }
 
-function Hero({ summary, month }) {
+function Kpis({ summary }) {
   const spent = Number(summary.expenses);
   const previous = Number(summary.previousExpenses);
   const net = Number(summary.net);
-
-  let comparison;
-  if (previous === 0) {
-    comparison = spent === 0 ? 'No spending yet this month' : 'No spending last month to compare with';
-  } else {
-    const change = ((spent - previous) / previous) * 100;
-    const rounded = Math.abs(Math.round(change));
-    comparison = rounded === 0
-      ? 'Same as last month'
-      : `${rounded}% ${change > 0 ? 'more' : 'less'} than last month (${money(previous)})`;
-  }
-  const tone = previous === 0 || spent === previous ? '' : spent > previous ? 'up' : 'down';
+  const change = previous > 0 ? ((spent - previous) / previous) * 100 : null;
+  const rounded = change === null ? null : Math.round(change);
+  const tone = rounded === null || rounded === 0 ? '' : rounded > 0 ? 'up' : 'down';
 
   return (
-    <>
-      <p className="hero-label">Spent in {monthLabel(month)}</p>
-      <p className="hero-value">{money(spent)}</p>
-      <p className={`hero-compare ${tone}`}>{comparison}</p>
-      <dl className="hero-stats">
-        <div><dt>Income</dt><dd>{money(summary.income)}</dd></div>
-        <div><dt>Net</dt><dd className={net < 0 ? 'neg' : 'pos'}>{net > 0 ? '+' : ''}{money(net)}</dd></div>
-        <div><dt>Expenses logged</dt><dd>{summary.expenseCount}</dd></div>
-      </dl>
-    </>
+    <dl className="kpi" aria-label="Month summary">
+      <div><dt>Spent</dt><dd>{money(spent)}</dd></div>
+      <div><dt>Income</dt><dd>{money(summary.income)}</dd></div>
+      <div>
+        <dt>Net</dt>
+        <dd className={net < 0 ? 'neg' : 'pos'}>{net > 0 ? '+' : ''}{money(net)}</dd>
+      </div>
+      <div>
+        <dt>vs last month</dt>
+        <dd className={tone}>
+          {rounded === null ? 'No data' : `${rounded > 0 ? '+' : ''}${rounded}%`}
+          {rounded ? <span className="sr-only"> {rounded < 0 ? 'less' : 'more'} than last month</span> : null}
+        </dd>
+        <small>{previous > 0 ? `${money(previous)} last month` : 'Nothing spent last month'}</small>
+      </div>
+    </dl>
   );
 }
 
-function HeroSkeleton() {
+function KpisSkeleton() {
   return (
-    <>
-      <Skeleton height={14} width={140} />
-      <Skeleton height={44} width={220} style={{ marginTop: 10 }} />
-      <Skeleton height={14} width={260} style={{ marginTop: 10 }} />
-    </>
+    <div className="kpi">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i}><Skeleton height={12} width={70} /><Skeleton height={28} width={130} style={{ marginTop: 10 }} /></div>
+      ))}
+    </div>
   );
 }
 
@@ -177,7 +171,7 @@ function TrendChart({ data }) {
   return (
     <>
       <div className="chart" aria-hidden="true">
-        <ResponsiveContainer width="100%" height={240}>
+        <ResponsiveContainer width="100%" height={260}>
           <BarChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barGap={4}>
             <CartesianGrid vertical={false} stroke="var(--line)" />
             <XAxis dataKey="label" tickLine={false} axisLine={false} />

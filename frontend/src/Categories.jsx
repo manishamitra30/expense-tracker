@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { apiError, createCategory, deleteCategory, errorMessage, updateCategory } from './api.js';
 import { CategoryTag, ErrorNote, Modal, useToast } from './ui.jsx';
 
-const SWATCHES = ['#D55E00', '#0072B2', '#009E73', '#A6761D', '#CC79A7', '#7B3FA0', '#5B7083', '#8A94A0', '#1B7F5C', '#B42318', '#0F766E', '#4D7C0F'];
+const SWATCHES = ['#D55E00', '#0072B2', '#009E73', '#A6761D', '#CC79A7', '#9B5DC4', '#5B7083', '#8A94A0', '#1B7F5C', '#B42318', '#0F766E', '#4D7C0F'];
 const ICONS = ['🍜', '🚌', '🏠', '💡', '🎬', '🩺', '🛒', '📦', '💰', '🎓', '✈️', '🐾', '🎁', '☕', '💪', '📱'];
 
 export default function Categories({ categories, reload, onChanged }) {

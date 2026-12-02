@@ -1,10 +1,11 @@
-export const CURRENCY = 'USD'; // change to 'INR', 'EUR', ... as needed
+export const CURRENCY = 'INR'; // ISO currency code, e.g. 'USD', 'EUR'
+const LOCALE = 'en-IN';        // controls digit grouping: 1,23,456.00 (lakh/crore) rather than 123,456.00
 
-const currency = new Intl.NumberFormat(undefined, { style: 'currency', currency: CURRENCY });
+const currency = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: CURRENCY });
 export const money = (value) => currency.format(Number(value));
 
 export const compactMoney = (value) =>
-  new Intl.NumberFormat(undefined, { style: 'currency', currency: CURRENCY, notation: 'compact', maximumFractionDigits: 1 })
+  new Intl.NumberFormat(LOCALE, { style: 'currency', currency: CURRENCY, notation: 'compact', maximumFractionDigits: 1 })
     .format(Number(value));
 
 const pad = (n) => String(n).padStart(2, '0');

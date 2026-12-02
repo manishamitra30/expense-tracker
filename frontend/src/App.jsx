@@ -99,25 +99,30 @@ function Shell({ email, onSignOut, onDeleted }) {
   return (
     <div className="shell">
       <a className="skip-link" href="#main">Skip to content</a>
-      <header className="topbar">
+      <aside className="sidebar">
         <a className="brand" href="#/dashboard">Expense Tracker</a>
         <nav aria-label="Main" className="nav">
           {VIEWS.map((v) => (
             <a key={v.id} href={`#/${v.id}`} aria-current={view === v.id ? 'page' : undefined}>{v.label}</a>
           ))}
         </nav>
-        <div className="top-actions">
+        <div className="side-foot">
           <button className="primary" onClick={() => setForm({ mode: 'new' })}>
             Add entry <kbd>N</kbd>
           </button>
-          <button className="icon-btn" onClick={toggleTheme}
-                  aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
-            {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-          </button>
-          <a className="link" href="#/settings" aria-current={view === 'settings' ? 'page' : undefined}>Settings</a>
-          <button className="link" onClick={onSignOut}>Sign out</button>
+          <div className="side-links">
+            <a className="nav-link" href="#/settings" aria-current={view === 'settings' ? 'page' : undefined}>Settings</a>
+            <button className="icon-btn" onClick={toggleTheme}
+                    aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
+              {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+            </button>
+          </div>
+          <div className="side-user">
+            <span className="muted small" title={email}>{email}</span>
+            <button className="link" onClick={onSignOut}>Sign out</button>
+          </div>
         </div>
-      </header>
+      </aside>
 
       <main id="main" className="page">
         {view === 'dashboard' && (

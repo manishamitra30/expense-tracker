@@ -21,7 +21,7 @@ public class CategoryService {
             new Default("Housing", "#009E73", "🏠"),
             new Default("Utilities", "#A6761D", "💡"),
             new Default("Entertainment", "#CC79A7", "🎬"),
-            new Default("Health", "#7B3FA0", "🩺"),
+            new Default("Health", "#9B5DC4", "🩺"),
             new Default("Shopping", "#5B7083", "🛒"),
             new Default("Other", "#8A94A0", "📦"),
             new Default("Income", "#1B7F5C", "💰"));

@@ -1,17 +1,13 @@
-// 'system' follows the OS; 'light' / 'dark' are explicit choices saved in localStorage.
+// Saved choice is 'light', 'dark' or 'system' (follow the OS). Nothing saved means dark.
 const KEY = 'theme';
 
-export const getThemePref = () => localStorage.getItem(KEY) || 'system';
+export const getThemePref = () => localStorage.getItem(KEY) || 'dark';
 
 export function setThemePref(pref) {
   const root = document.documentElement;
-  if (pref === 'light' || pref === 'dark') {
-    localStorage.setItem(KEY, pref);
-    root.setAttribute('data-theme', pref);
-  } else {
-    localStorage.removeItem(KEY);
-    root.removeAttribute('data-theme');
-  }
+  localStorage.setItem(KEY, pref);
+  if (pref === 'light' || pref === 'dark') root.setAttribute('data-theme', pref);
+  else root.removeAttribute('data-theme');
 }
 
 export function effectiveTheme() {
