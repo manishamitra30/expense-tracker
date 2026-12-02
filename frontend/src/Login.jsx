@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { login, register, errorMessage } from './api.js';
+import { ErrorNote } from './ui.jsx';
 
 export default function Login({ onAuth }) {
   const [mode, setMode] = useState('login'); // 'login' | 'register'
@@ -46,7 +47,7 @@ export default function Login({ onAuth }) {
           {isRegister && <span className="hint">At least 8 characters.</span>}
         </label>
 
-        {error && <p className="error" role="alert">{error}</p>}
+        <ErrorNote>{error}</ErrorNote>
 
         <button className="primary" disabled={busy}>
           {busy ? 'Please wait…' : isRegister ? 'Create account' : 'Sign in'}
